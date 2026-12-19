@@ -342,7 +342,8 @@ function main(config) {
   // 增强过滤无用占位/提示/公告节点，防止选到断流节点
   const excludeInfoFilter = '(?i)(群|返利|邀请|客服|工单|官网|网站|网址|邮箱|订阅|套餐|流量|到期|过期|剩余|重置|通知|更新|作者|频道|获取|下次|版本|官址|已用|联系|贩卖|倒卖|地址|说明|教程|关注|加入|建议|卡顿|专线|提示|公告|维护|测试|有效|http|expire|traffic|reset|subscription|remaining|used|total|email|panel|channel|author)';
 
-  const aiProxies = ["家宽节点", "美国手动", ...commonProxies.filter(p => p !== "家宽节点" && p !== "美国手动")];
+  // AI 服务普遍不支持香港出口：AI 自动组排除香港节点，在其余地区节点中自动测速选最快。
+  const aiProxies = ["AI自动（非香港）", "家宽节点", "美国手动", ...commonProxies.filter(p => p !== "家宽节点" && p !== "美国手动" && !p.startsWith("香港"))];
 
   config["proxy-groups"] = [
     {
@@ -388,6 +389,19 @@ function main(config) {
       hidden: true,
       "include-all": true,
       "exclude-filter": excludeInfoFilter,
+    },
+    {
+      name: "AI自动（非香港）",
+      type: "url-test",
+      url: "https://www.gstatic.com/generate_204",
+      interval: 120,
+      lazy: true,
+      tolerance: 50,
+      timeout: 2000,
+      "max-failed-times": 2,
+      "include-all": true,
+      "exclude-filter": `${excludeInfoFilter.slice(0, -1)}|香港|🇭🇰|\\bHK\\b|Hong(?:\\s?Kong)?|\\bHKG\\b|\\bHKT\\b|\\bHKBN\\b)`,
+      icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/AI.png"
     },
     {
       name: "家宽节点",
