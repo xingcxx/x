@@ -396,7 +396,8 @@ function main(config) {
       url: "https://www.gstatic.com/generate_204",
       interval: 120,
       lazy: true,
-      tolerance: 50,
+      // 容差拉满：只在当前节点断联/测速失败时才切换，避免频繁换出口 IP 触发 AI 风控。
+      tolerance: 10000,
       timeout: 2000,
       "max-failed-times": 2,
       "include-all": true,
