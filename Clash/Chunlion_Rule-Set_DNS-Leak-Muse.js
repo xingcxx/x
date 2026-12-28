@@ -202,7 +202,7 @@ function main(config) {
   // 不做域名去重；DOMAIN 与 DOMAIN-SUFFIX 的匹配语义分别保留。
   const appleIntelligenceRules = [
     ['DOMAIN-SUFFIX', 'mask.icloud.com'],
-    ['DOMAIN-SUFFIX', 'apps.mastic.com'],
+    ['DOMAIN-SUFFIX', 'apps.mzstatic.com'],
     ['DOMAIN-KEYWORD', 'siri'],
     ['DOMAIN-SUFFIX', 'apple-relay.akamaized.net'],
     ['DOMAIN-SUFFIX', 'apple-relay.apple.com'],
@@ -214,14 +214,11 @@ function main(config) {
     ['DOMAIN', 'mask-t.apple-dns.net'],
     ['DOMAIN', 'mask.apple-dns.net'],
     ['DOMAIN-SUFFIX', 'smoot.apple.com'],
-    ['DOMAIN-SUFFIX', 'apple-relay.apple.com'],
-    ['DOMAIN-SUFFIX', 'apple-relay.cloudflare.com'],
-    ['DOMAIN-SUFFIX', 'apple-relay.tasty-edge.com'],
     ['DOMAIN-SUFFIX', 'apple-relay.mask.apple-dns.net'],
     ['DOMAIN-SUFFIX', 'cp4.cloudflare.com'],
     ['DOMAIN-SUFFIX', 'gspe1-ssl.ls.apple.com'],
     ['DOMAIN-SUFFIX', 'gateway.icloud.com'],
-    ['DOMAIN-SUFFIX', 'Is.apple.com'],
+    ['DOMAIN-SUFFIX', 'ls.apple.com'],
     ['DOMAIN-SUFFIX', 'mask-h2.icloud.com'],
   ];
   // DOMAIN-KEYWORD 无法使用精确的 DNS policy；其余域名均显式通过境外 DoH 解析。
