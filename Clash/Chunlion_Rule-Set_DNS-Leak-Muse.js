@@ -326,7 +326,7 @@ function main(config) {
   // 优化顺序：将自动选路与故转组置前，避免默认选到无节点的手动/家宽组
   const commonProxies = [
     "一键代理",
-    "香港自动", "日本自动", "新加坡自动", "美国自动", "台湾自动", "韩国自动", "欧洲自动",
+    "美国自动", "香港自动", "日本自动", "新加坡自动", "台湾自动", "韩国自动", "欧洲自动",
     "香港故转", "日本故转", "新加坡故转", "美国故转", "台湾故转", "韩国故转", "欧洲故转",
     "香港手动", "日本手动", "新加坡手动", "美国手动", "台湾手动", "韩国手动", "欧洲手动",
     "全局均衡", "家宽节点", "其他手动"
@@ -421,8 +421,8 @@ function main(config) {
           name: `${region}故转`,
           type: "fallback",
           url: "https://www.gstatic.com/generate_204",
-          interval: 60,
-          lazy: false,
+          interval: 0,
+          lazy: true,
           timeout: 2000,
           "max-failed-times": 1,
           proxies: [`${region}手动`, `${region}自动`],
