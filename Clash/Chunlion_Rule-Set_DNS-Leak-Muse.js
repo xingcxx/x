@@ -325,7 +325,7 @@ function main(config) {
   // --- 4. 策略组 (Proxy Groups) ---
   // 优化顺序：将自动选路与故转组置前，避免默认选到无节点的手动/家宽组
   const commonProxies = [
-    "一键代理", "AI自动（非香港）",
+    "一键代理",
     "香港自动", "日本自动", "新加坡自动", "美国自动", "台湾自动", "韩国自动", "欧洲自动",
     "香港故转", "日本故转", "新加坡故转", "美国故转", "台湾故转", "韩国故转", "欧洲故转",
     "香港手动", "日本手动", "新加坡手动", "美国手动", "台湾手动", "韩国手动", "欧洲手动",
@@ -343,7 +343,6 @@ function main(config) {
   const excludeInfoFilter = '(?i)(群|返利|邀请|客服|工单|官网|网站|网址|邮箱|订阅|套餐|流量|到期|过期|剩余|重置|通知|更新|作者|频道|获取|下次|版本|官址|已用|联系|贩卖|倒卖|地址|说明|教程|关注|加入|建议|卡顿|专线|提示|公告|维护|测试|有效|http|expire|traffic|reset|subscription|remaining|used|total|email|panel|channel|author)';
 
   // AI 服务普遍不支持香港出口：AI 自动组排除香港节点，在其余地区节点中自动测速选最快。
-  const aiProxies = ["AI自动（非香港）", "家宽节点", "美国手动", ...commonProxies.filter(p => p !== "家宽节点" && p !== "美国手动" && !p.startsWith("香港"))];
 
   config["proxy-groups"] = [
     {
@@ -352,10 +351,9 @@ function main(config) {
       proxies: commonProxies.filter(p => p !== "一键代理"),
       icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Rocket.png"
     },
-    { name: "Streaming", type: "select", proxies: ["香港自动", "日本自动", "新加坡自动", "美国自动", ...commonProxies.filter(p => !["香港自动", "日本自动", "新加坡自动", "美国自动", "AI自动（非香港）"].includes(p))], icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/YouTube.png" },
+    { name: "Streaming", type: "select", proxies: ["香港自动", "日本自动", "新加坡自动", "美国自动", ...commonProxies.filter(p => !["香港自动", "日本自动", "新加坡自动", "美国自动"].includes(p))], icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/YouTube.png" },
     { name: "GitHub", type: "select", proxies: commonProxies, icon: "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/04ProxySoft/github(1).png" },
     { name: "Google", type: "select", proxies: commonProxies, icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Google_Search.png" },
-    { name: "AI Services", type: "select", proxies: aiProxies, icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/AI.png" },
     { name: "Emby", type: "select", proxies: specialProxies, icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Emby.png" },
     { name: "Apple Intelligence", type: "select", proxies: foreignProxies, icon: "https://raw.githubusercontent.com/Seven1echo/Yaml/main/icons/Apple.png" },
     // Apple Maps default DIRECT；需要境外地图数据时可在客户端切换为一键代理。
@@ -389,20 +387,6 @@ function main(config) {
       hidden: true,
       "include-all": true,
       "exclude-filter": excludeInfoFilter,
-    },
-    {
-      name: "AI自动（非香港）",
-      type: "url-test",
-      url: "https://www.gstatic.com/generate_204",
-      interval: 0,
-      lazy: true,
-      // 容差拉满：只在当前节点断联/测速失败时才切换，避免频繁换出口 IP 触发 AI 风控。
-      tolerance: 10000,
-      timeout: 2000,
-      "max-failed-times": 2,
-      "include-all": true,
-      "exclude-filter": `${excludeInfoFilter.slice(0, -1)}|香港|🇭🇰|\\bHK\\b|Hong(?:\\s?Kong)?|\\bHKG\\b|\\bHKT\\b|\\bHKBN\\b)`,
-      icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/AI.png"
     },
     {
       name: "家宽节点",
@@ -583,11 +567,11 @@ function main(config) {
     // Meta Muse is a separate personal AI agent at muse.ai. Put its
     // canonical web domain before the generic AI category so it is routed to
     // AI Services even if a future upstream category-ai-!cn update omits it.
-    "DOMAIN,muse.ai,AI Services",
-    "DOMAIN-SUFFIX,muse.ai,AI Services",
-    "DOMAIN,ai.meta.com,AI Services",
-    "DOMAIN-SUFFIX,meta.ai,AI Services",
-    "RULE-SET,ai,AI Services",
+    "DOMAIN,muse.ai,一键代理",
+    "DOMAIN-SUFFIX,muse.ai,一键代理",
+    "DOMAIN,ai.meta.com,一键代理",
+    "DOMAIN-SUFFIX,meta.ai,一键代理",
+    "RULE-SET,ai,一键代理",
     "RULE-SET,github_domain,GitHub",
     "DOMAIN-SUFFIX,googlevideo.com,Streaming",
     "DOMAIN-SUFFIX,youtube.com,Streaming",
