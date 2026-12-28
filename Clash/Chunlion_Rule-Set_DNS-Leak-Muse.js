@@ -352,7 +352,7 @@ function main(config) {
       proxies: commonProxies.filter(p => p !== "一键代理"),
       icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Rocket.png"
     },
-    { name: "Streaming", type: "select", proxies: commonProxies, icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/YouTube.png" },
+    { name: "Streaming", type: "select", proxies: ["香港自动", "日本自动", "新加坡自动", "美国自动", ...commonProxies.filter(p => !["香港自动", "日本自动", "新加坡自动", "美国自动", "AI自动（非香港）"].includes(p))], icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/YouTube.png" },
     { name: "GitHub", type: "select", proxies: commonProxies, icon: "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/04ProxySoft/github(1).png" },
     { name: "Google", type: "select", proxies: commonProxies, icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Google_Search.png" },
     { name: "AI Services", type: "select", proxies: aiProxies, icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/AI.png" },
@@ -456,9 +456,9 @@ function main(config) {
           name: `${region}自动`,
           type: "url-test",
           url: "https://www.gstatic.com/generate_204",
-          interval: 120, // 从 300 秒降低到 120 秒，加快故障感知
-          lazy: true,    // 仅在有网络请求时按需激活测试，降低空闲功耗
-          tolerance: 50,
+          interval: 300,
+          lazy: true,
+          tolerance: 200,
           timeout: 2000,
           "max-failed-times": 2, // 连续失败 2 次立即切换，不再傻等 15 分钟
           "include-all": true,
@@ -556,6 +556,7 @@ function main(config) {
 
   // --- 6. 规则匹配 (Rules) ---
   config["rules"] = [
+    "AND,((NETWORK,UDP),(DST-PORT,443),(RULE-SET,youtube_domain)),Streaming",
     "AND,((NETWORK,UDP),(DST-PORT,443),(NOT,((OR,((RULE-SET,cn_domain),(RULE-SET,private_domain),(RULE-SET,private_ip),(RULE-SET,cn_ip)))))),REJECT",
     // DoT（TCP 853）：硬编码 DNS 的应用也必须走代理，防止直连境外出站暴露查询目标
     "AND,((NETWORK,TCP),(DST-PORT,853)),一键代理",
@@ -588,6 +589,9 @@ function main(config) {
     "DOMAIN-SUFFIX,meta.ai,AI Services",
     "RULE-SET,ai,AI Services",
     "RULE-SET,github_domain,GitHub",
+    "DOMAIN-SUFFIX,googlevideo.com,Streaming",
+    "DOMAIN-SUFFIX,youtube.com,Streaming",
+    "DOMAIN-SUFFIX,ytimg.com,Streaming",
     "RULE-SET,youtube_domain,Streaming",
     "RULE-SET,twitch_domain,Streaming",
     "RULE-SET,twitch_ip,Streaming,no-resolve",
