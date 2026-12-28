@@ -394,7 +394,7 @@ function main(config) {
       name: "AI自动（非香港）",
       type: "url-test",
       url: "https://www.gstatic.com/generate_204",
-      interval: 120,
+      interval: 0,
       lazy: true,
       // 容差拉满：只在当前节点断联/测速失败时才切换，避免频繁换出口 IP 触发 AI 风控。
       tolerance: 10000,
