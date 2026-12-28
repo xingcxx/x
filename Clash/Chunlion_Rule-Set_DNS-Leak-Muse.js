@@ -353,6 +353,7 @@ function main(config) {
     },
     { name: "Streaming", type: "select", proxies: ["香港自动", "日本自动", "新加坡自动", "美国自动", ...commonProxies.filter(p => !["香港自动", "日本自动", "新加坡自动", "美国自动"].includes(p))], icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/YouTube.png" },
     { name: "GitHub", type: "select", proxies: commonProxies, icon: "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/04ProxySoft/github(1).png" },
+    { name: "AI Services", type: "select", proxies: commonProxies, icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/AI.png" },
     { name: "Google", type: "select", proxies: commonProxies, icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Google_Search.png" },
     { name: "Emby", type: "select", proxies: specialProxies, icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Emby.png" },
     { name: "Apple Intelligence", type: "select", proxies: foreignProxies, icon: "https://raw.githubusercontent.com/Seven1echo/Yaml/main/icons/Apple.png" },
@@ -567,11 +568,11 @@ function main(config) {
     // Meta Muse is a separate personal AI agent at muse.ai. Put its
     // canonical web domain before the generic AI category so it is routed to
     // AI Services even if a future upstream category-ai-!cn update omits it.
-    "DOMAIN,muse.ai,一键代理",
-    "DOMAIN-SUFFIX,muse.ai,一键代理",
-    "DOMAIN,ai.meta.com,一键代理",
-    "DOMAIN-SUFFIX,meta.ai,一键代理",
-    "RULE-SET,ai,一键代理",
+    "DOMAIN,muse.ai,AI Services",
+    "DOMAIN-SUFFIX,muse.ai,AI Services",
+    "DOMAIN,ai.meta.com,AI Services",
+    "DOMAIN-SUFFIX,meta.ai,AI Services",
+    "RULE-SET,ai,AI Services",
     "RULE-SET,github_domain,GitHub",
     "DOMAIN-SUFFIX,googlevideo.com,Streaming",
     "DOMAIN-SUFFIX,youtube.com,Streaming",
