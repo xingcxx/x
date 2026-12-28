@@ -440,7 +440,7 @@ function main(config) {
           url: "https://www.gstatic.com/generate_204",
           interval: 300,
           lazy: true,
-          tolerance: 200,
+          tolerance: 50,
           timeout: 2000,
           "max-failed-times": 2, // 连续失败 2 次立即切换，不再傻等 15 分钟
           "include-all": true,
@@ -457,7 +457,7 @@ function main(config) {
       url: "https://www.gstatic.com/generate_204",
       interval: 300,
       lazy: true,
-      tolerance: 200,
+      tolerance: 50,
       timeout: 2000,
       "max-failed-times": 2,
       "include-all": true,
