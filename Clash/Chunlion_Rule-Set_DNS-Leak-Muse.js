@@ -351,7 +351,7 @@ function main(config) {
       proxies: commonProxies.filter(p => p !== "一键代理"),
       icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Rocket.png"
     },
-    { name: "Streaming", type: "select", proxies: ["美国自动", "香港自动", "日本自动", "新加坡自动", ...commonProxies.filter(p => !["香港自动", "日本自动", "新加坡自动", "美国自动"].includes(p))], icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/YouTube.png" },
+    { name: "Streaming", type: "select", proxies: commonProxies, icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/YouTube.png" },
     { name: "GitHub", type: "select", proxies: commonProxies, icon: "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/04ProxySoft/github(1).png" },
     { name: "AI Services", type: "select", proxies: commonProxies, icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/AI.png" },
     { name: "Google", type: "select", proxies: commonProxies, icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Google_Search.png" },
