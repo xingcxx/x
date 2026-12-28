@@ -350,7 +350,7 @@ function main(config) {
     },
     { name: "Streaming", type: "select", proxies: commonProxies, icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/YouTube.png" },
     { name: "GitHub", type: "select", proxies: commonProxies, icon: "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/04ProxySoft/github(1).png" },
-    { name: "AI Services", type: "select", proxies: commonProxies, icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/AI.png" },
+    { name: "AI Services", type: "select", proxies: commonProxies.filter(p => !p.includes("香港")), icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/AI.png" },
     { name: "Google", type: "select", proxies: commonProxies, icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Google_Search.png" },
     { name: "Emby", type: "select", proxies: specialProxies, icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Emby.png" },
     { name: "Apple Intelligence", type: "select", proxies: foreignProxies, icon: "https://raw.githubusercontent.com/Seven1echo/Yaml/main/icons/Apple.png" },
@@ -529,10 +529,11 @@ function main(config) {
     "cn_ip": { type: "http", behavior: "ipcidr", format: "mrs", interval: 86400, url: "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/cn.mrs" }
   };
 
-  for (const provider of Object.values(config["rule-providers"])) {
+  const coreProviders = new Set(["cn_domain","cn_ip","private_domain","private_ip","fakeip_filter"]);
+  for (const [name, provider] of Object.entries(config["rule-providers"])) {
     if (provider.type === "http") {
       provider["size-limit"] = 8 * 1024 * 1024;
-      provider.proxy = "一键代理";
+      provider.proxy = coreProviders.has(name) ? "DIRECT" : "一键代理";
     }
   }
 
