@@ -547,7 +547,7 @@ function main(config) {
   for (const [name, provider] of Object.entries(config["rule-providers"])) {
     if (provider.type === "http") {
       provider["size-limit"] = 8 * 1024 * 1024;
-      provider.proxy = coreProviders.has(name) ? "DIRECT" : "一键代理";
+      provider.proxy = "一键代理";
     }
   }
 
