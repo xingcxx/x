@@ -553,7 +553,7 @@ function main(config) {
 
   // --- 6. 规则匹配 (Rules) ---
   config["rules"] = [
-    "AND,((NETWORK,UDP),(DST-PORT,443),(RULE-SET,youtube_domain)),Streaming",
+    "AND,((NETWORK,UDP),(DST-PORT,443),(RULE-SET,youtube_domain)),REJECT",
     "AND,((NETWORK,UDP),(DST-PORT,443),(NOT,((OR,((RULE-SET,cn_domain),(RULE-SET,private_domain),(RULE-SET,private_ip),(RULE-SET,cn_ip)))))),REJECT",
     // DoT（TCP 853）：硬编码 DNS 的应用也必须走代理，防止直连境外出站暴露查询目标
     "AND,((NETWORK,TCP),(DST-PORT,853)),一键代理",
