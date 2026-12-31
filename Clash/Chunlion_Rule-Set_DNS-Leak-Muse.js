@@ -262,7 +262,6 @@ function main(config) {
       '+.ts.net',
       '+.rustdesk.com',
       'mac.024657.xyz',
-      '+.024657.xyz',
       '+.3gppnetwork.org',
       '+.lan',
       '+.local',
@@ -631,7 +630,9 @@ function main(config) {
   config["rules"] = [
     // RustDesk：ID/中继服务器域名与 21115-21119 端口全部直连，置顶于 UDP443/STUN 拒绝规则之前，
     // 避免打洞与中继流量被代理或 REJECT 导致开 Clash 连不上、关 Clash 正常。
-    // 024657.xyz 自有域名直连（外部方案），但 sb 子域名（sub2api 反代）仍走代理，须排在后缀直连之前
+    // 024657.xyz 自有域名：mac 走局域网直连；sb（sub2api 反代）与 cxx（订阅源，Cloudflare 橙云
+    // 104.21/172.67，国内直连 TLS 被重置）必须走代理，须排在后缀直连之前
+    "DOMAIN,cxx.024657.xyz,一键代理",
     "DOMAIN,sb.024657.xyz,一键代理",
     "DOMAIN,mac.024657.xyz,LAN-DIRECT",
     "DOMAIN-SUFFIX,024657.xyz,DIRECT",
