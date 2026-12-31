@@ -330,6 +330,15 @@ function main(config) {
     ]
   };
 
+  // 局域网直连出口：iOS Hako 的 Network Extension 会剥离/接管 TUN 路由参数，
+  // route-exclude-address 未必下发到系统 excludedRoutes，普通 DIRECT 从扩展进程
+  // 拨号会被系统再次路由进隧道形成回环（host unreachable）。显式绑 Wi-Fi 接口 en0
+  // 拨号绕开隧道；蜂窝下 en0 不存在时该出口仅影响局域网规则，不影响其他流量。
+  config['proxies'] = [
+    { name: 'LAN-DIRECT', type: 'direct', udp: true, 'interface-name': 'en0' },
+    ...(Array.isArray(config['proxies']) ? config['proxies'].filter(p => p && p.name !== 'LAN-DIRECT') : []),
+  ];
+
   // --- 4. 策略组 (Proxy Groups) ---
   // 优化顺序：将自动选路与故转组置前，避免默认选到无节点的手动/家宽组
   const commonProxies = [
@@ -580,8 +589,10 @@ function main(config) {
   config["rules"] = [
     // RustDesk：ID/中继服务器域名与 21115-21119 端口全部直连，置顶于 UDP443/STUN 拒绝规则之前，
     // 避免打洞与中继流量被代理或 REJECT 导致开 Clash 连不上、关 Clash 正常。
-    "DOMAIN,mac.024657.xyz,DIRECT",
-    "IP-CIDR,192.168.0.61/32,DIRECT,no-resolve",
+    "DOMAIN,mac.024657.xyz,LAN-DIRECT",
+    "IP-CIDR,192.168.0.0/16,LAN-DIRECT,no-resolve",
+    "IP-CIDR,10.0.0.0/8,LAN-DIRECT,no-resolve",
+    "IP-CIDR,172.16.0.0/12,LAN-DIRECT,no-resolve",
     "DOMAIN-SUFFIX,rustdesk.com,DIRECT",
     "DST-PORT,21115-21119,DIRECT",
     "AND,((NETWORK,UDP),(DST-PORT,443),(RULE-SET,youtube_domain)),油管自动",
