@@ -573,6 +573,9 @@ function main(config) {
     { name: 'Streaming', type: 'select', proxies: commonProxies, icon: 'https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/YouTube.png' },
     { name: 'GitHub', type: 'select', proxies: commonProxies, icon: 'https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/04ProxySoft/github(1).png' },
     { name: 'AI Services', type: 'select', proxies: aiProxies, icon: 'https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/AI.png' },
+    // Muse 全部域名必须同一出口：主站/鉴权/虚拟机分走不同组会因出口 IP 不一致连不上。
+    // 默认「其他自动」（自建洛杉矶节点所在组），可在客户端改选美国节点。
+    { name: 'Muse', type: 'select', proxies: ['其他自动', ...aiProxies.filter(p => p !== '其他自动')], icon: 'https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/AI.png' },
     { name: 'Google', type: 'select', proxies: commonProxies, icon: 'https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Google_Search.png' },
     { name: 'Emby', type: 'select', proxies: specialProxies, icon: 'https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Emby.png' },
     { name: 'Apple Intelligence', type: 'select', proxies: foreignProxies, icon: 'https://raw.githubusercontent.com/Seven1echo/Yaml/main/icons/Apple.png' },
@@ -807,6 +810,38 @@ function main(config) {
     // 广告拦截前置（避免被腾讯/国内直连规则绕过）
     'RULE-SET,ads_domain,REJECT',
 
+    // Muse 全域名置顶（须在 WhatsApp/Facebook 规则集、cn 直连总闸、UDP443 REJECT 之前）：
+    // graph.facebook.com 等鉴权域会被 whatsapp_domain 抢走、metaaivm.com 会掉进兜底，
+    // 与 muse.ai 出口不一致会导致 App 连不上。域名清单据社区 Muse 规则集（32 条）。
+    'DOMAIN-SUFFIX,muse.ai,Muse',
+    'DOMAIN-SUFFIX,metaaivm.com,Muse',
+    'DOMAIN-SUFFIX,metaaiusercontent.com,Muse',
+    'DOMAIN-SUFFIX,meta.ai,Muse',
+    'DOMAIN-SUFFIX,museai.com,Muse',
+    'DOMAIN-SUFFIX,ecto1.ai,Muse',
+    'DOMAIN-SUFFIX,ecto1usercontent.com,Muse',
+    'DOMAIN-SUFFIX,meta-agents-apps.workers.dev,Muse',
+    'DOMAIN,meta-ohttp-config-prod.fastly-edge.com,Muse',
+    'DOMAIN,meta-ohttp-relay-prod.fastly-edge.com,Muse',
+    'DOMAIN,imagine.meta.com,Muse',
+    'DOMAIN-SUFFIX,hatch.club,Muse',
+    'DOMAIN,node.hatch.one,Muse',
+    'DOMAIN,genai-hatch-realtime.facebook.com,Muse',
+    'DOMAIN,meta-ai-realtime.facebook.com,Muse',
+    'DOMAIN,shortwave.facebook.com,Muse',
+    'DOMAIN,ar-genai.graph.meta.com,Muse',
+    'DOMAIN-SUFFIX,ai.meta.com,Muse',
+    'DOMAIN-SUFFIX,aidemos.meta.com,Muse',
+    'DOMAIN,auth.meta.com,Muse',
+    'DOMAIN,accountscenter.meta.com,Muse',
+    'DOMAIN,meta.graph.meta.com,Muse',
+    'DOMAIN,ar.graph.meta.com,Muse',
+    'DOMAIN,graph.facebook.com,Muse',
+    'DOMAIN,b-graph.facebook.com,Muse',
+    'DOMAIN,www.facebook.com,Muse',
+    'DOMAIN,ep7.facebook.com,Muse',
+    'DOMAIN-KEYWORD,muse-spark,Muse',
+
     // 检测站显式置顶于 cn_domain 之前，避免规则集缓存异常导致误直连
     'DOMAIN-SUFFIX,browserleaks.com,一键代理',
 
@@ -898,11 +933,7 @@ function main(config) {
     'RULE-SET,cn_ip,DIRECT,no-resolve',
     'GEOIP,CN,DIRECT,no-resolve',
 
-    // AI / 开发 / 影音 / 社交
-    'DOMAIN,muse.ai,AI Services',
-    'DOMAIN-SUFFIX,muse.ai,AI Services',
-    'DOMAIN,ai.meta.com,AI Services',
-    'DOMAIN-SUFFIX,meta.ai,AI Services',
+    // AI / 开发 / 影音 / 社交（Muse 域名已在上方置顶走 Muse 组）
     'RULE-SET,ai,AI Services',
     'RULE-SET,github_domain,GitHub',
     'DOMAIN-SUFFIX,googlevideo.com,油管自动',
