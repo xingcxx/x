@@ -12,7 +12,8 @@
  *  7. 收紧 preserveUnknown 透传策略，并调整 hosts 合并顺序，避免外部配置覆盖脚本关键映射。
  *  8. 修正 proxy-providers 空值崩溃、移除硬编码弱密码 '123456'、剥离个人域名/IP/IPv6 前缀至 USER_OPTIONS。
  *  9. 统一注释与实际配置：ipv6、tun.stack、strict-route、mtu、LAN-DIRECT、Apple Intelligence 规则语义。
- * 10. 修正 fallback 组 interval: 0 导致无法定期探测恢复、excludeInfoFilter 误伤「专线」等正常节点、
+ * 10. 规则集下载源改 fastly.jsdelivr.net 镜像并全部直连拉取，修复 cdn.jsdelivr.net 国内直连 TLS 失败。
+ * 11. 修正 fallback 组 interval: 0 导致无法定期探测恢复、excludeInfoFilter 误伤「专线」等正常节点、
  *     AI Services 默认选「一键代理」可能绕回香港、UDP 443 组合规则触发 IP 规则集解析等问题。
  */
 
@@ -449,6 +450,8 @@ function main(config) {
     'fake-ip-filter': [
       'rule-set:fakeip_filter',
       'rule-set:vowifi',
+      '+.jsdelivr.net',
+      '+.anti-ad.net',
       '+.ts.net',
       '+.rustdesk.com',
       '+.3gppnetwork.org',
@@ -513,6 +516,9 @@ function main(config) {
     'direct-nameserver': domesticDirectDns,
     'direct-nameserver-follow-policy': true,
     'nameserver-policy': {
+      // 规则集下载源域名走国内 DNS 解析，保证直连下载拿到国内 CDN 节点，避免 TLS 失败
+      '+.jsdelivr.net': domesticDirectDns,
+      '+.anti-ad.net': domesticDirectDns,
       // 显式覆盖 apple@cn：Siri/Apple Intelligence 域名必须经代理出站解析
       ...appleIntelligenceDnsPolicy,
       ...Object.fromEntries(domesticDirectPolicyKeys.map(key => [key, domesticDirectDns])),
@@ -705,72 +711,73 @@ function main(config) {
   config['rule-providers'] = {
     fakeip_filter: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/fakeip-filter.mrs' },
     ads_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://anti-ad.net/mihomo.mrs' },
-    private_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/private.mrs' },
-    speedtest_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/ookla-speedtest.mrs' },
-    ai: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/category-ai-!cn.mrs' },
-    github_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/github.mrs' },
-    youtube_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/youtube.mrs' },
-    instagram_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://raw.githubusercontent.com/Chunlion/Clash_Rule-Set/main/rules/instagram_domain.mrs' },
-    twitch_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://raw.githubusercontent.com/Chunlion/Clash_Rule-Set/main/rules/twitch_domain.mrs' },
-    twitch_ip: { type: 'http', behavior: 'ipcidr', format: 'mrs', interval: 86400, url: 'https://raw.githubusercontent.com/Chunlion/Clash_Rule-Set/main/rules/twitch_ip.mrs' },
-    google_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/google.mrs' },
-    telegram_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/telegram.mrs' },
-    line_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://raw.githubusercontent.com/Chunlion/Clash_Rule-Set/main/rules/line_domain.mrs' },
-    line_ip: { type: 'http', behavior: 'ipcidr', format: 'mrs', interval: 86400, url: 'https://raw.githubusercontent.com/Chunlion/Clash_Rule-Set/main/rules/line_ip.mrs' },
-    whatsapp_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://raw.githubusercontent.com/Chunlion/Clash_Rule-Set/main/rules/whatsapp_domain.mrs' },
-    whatsapp_ip: { type: 'http', behavior: 'ipcidr', format: 'mrs', interval: 86400, url: 'https://raw.githubusercontent.com/Chunlion/Clash_Rule-Set/main/rules/whatsapp_ip.mrs' },
-    douyin_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/douyin.mrs' },
-    tencent_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/tencent.mrs' },
-    alibaba_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/alibaba.mrs' },
-    baidu_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/baidu.mrs' },
-    netease_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/netease.mrs' },
-    bilibili_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/bilibili.mrs' },
-    jd_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/jd.mrs' },
-    meituan_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/meituan.mrs' },
-    kuaishou_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/kuaishou.mrs' },
-    xiaohongshu_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/xiaohongshu.mrs' },
-    pinduoduo_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/pinduoduo.mrs' },
-    entertainment_cn_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/category-entertainment@cn.mrs' },
-    ecommerce_cn_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/category-ecommerce@cn.mrs' },
-    tiktok_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/tiktok.mrs' },
-    twitter_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/twitter.mrs' },
-    netflix_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/netflix.mrs' },
-    disney_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/disney.mrs' },
-    spotify_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/spotify.mrs' },
-    crypto_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/category-cryptocurrency.mrs' },
-    paypal_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/paypal.mrs' },
-    finance_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/category-finance.mrs' },
-    games_cn_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/category-games@cn.mrs' },
-    games_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/category-games.mrs' },
-    microsoft_cn: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/microsoft@cn.mrs' },
-    apple_cn: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/apple@cn.mrs' },
-    onedrive_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/onedrive.mrs' },
-    microsoft_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/microsoft.mrs' },
-    appletv_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/apple-tvplus.mrs' },
-    emby_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://cdn.jsdelivr.net/gh/666OS/rules@release/mihomo/domain/Emby.mrs' },
-    add_emby: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://cdn.jsdelivr.net/gh/Chunlion/Clash-Icons@main/Emby.mrs' },
-    vowifi: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://raw.githubusercontent.com/Chunlion/Clash_Rule-Set/main/rules/UK-wifi-call.mrs' },
-    vowifi_ip: { type: 'http', behavior: 'ipcidr', format: 'mrs', interval: 86400, url: 'https://raw.githubusercontent.com/Chunlion/Clash_Rule-Set/main/rules/UK-wifi-call-ip.mrs' },
-    apple_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/apple.mrs' },
-    'geolocation-!cn': { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/geolocation-!cn.mrs' },
-    cn_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/cn.mrs' },
-    add_direct_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://cdn.jsdelivr.net/gh/Seven1echo/Yaml@main/rules/Seven1_Direct_Domain.mrs' },
-    private_ip: { type: 'http', behavior: 'ipcidr', format: 'mrs', interval: 86400, url: 'https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/private.mrs' },
-    google_ip: { type: 'http', behavior: 'ipcidr', format: 'mrs', interval: 86400, url: 'https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/google.mrs' },
-    emby_ip: { type: 'http', behavior: 'ipcidr', format: 'mrs', interval: 86400, url: 'https://cdn.jsdelivr.net/gh/666OS/rules@release/mihomo/ip/Emby.mrs' },
-    telegram_ip: { type: 'http', behavior: 'ipcidr', format: 'mrs', interval: 86400, url: 'https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/telegram.mrs' },
-    twitter_ip: { type: 'http', behavior: 'ipcidr', format: 'mrs', interval: 86400, url: 'https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/twitter.mrs' },
-    netflix_ip: { type: 'http', behavior: 'ipcidr', format: 'mrs', interval: 86400, url: 'https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/netflix.mrs' },
-    cn_ip: { type: 'http', behavior: 'ipcidr', format: 'mrs', interval: 86400, url: 'https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/cn.mrs' },
+    private_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/private.mrs' },
+    speedtest_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/ookla-speedtest.mrs' },
+    ai: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/category-ai-!cn.mrs' },
+    github_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/github.mrs' },
+    youtube_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/youtube.mrs' },
+    instagram_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://fastly.jsdelivr.net/gh/Chunlion/Clash_Rule-Set@main/rules/instagram_domain.mrs' },
+    twitch_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://fastly.jsdelivr.net/gh/Chunlion/Clash_Rule-Set@main/rules/twitch_domain.mrs' },
+    twitch_ip: { type: 'http', behavior: 'ipcidr', format: 'mrs', interval: 86400, url: 'https://fastly.jsdelivr.net/gh/Chunlion/Clash_Rule-Set@main/rules/twitch_ip.mrs' },
+    google_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/google.mrs' },
+    telegram_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/telegram.mrs' },
+    line_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://fastly.jsdelivr.net/gh/Chunlion/Clash_Rule-Set@main/rules/line_domain.mrs' },
+    line_ip: { type: 'http', behavior: 'ipcidr', format: 'mrs', interval: 86400, url: 'https://fastly.jsdelivr.net/gh/Chunlion/Clash_Rule-Set@main/rules/line_ip.mrs' },
+    whatsapp_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://fastly.jsdelivr.net/gh/Chunlion/Clash_Rule-Set@main/rules/whatsapp_domain.mrs' },
+    whatsapp_ip: { type: 'http', behavior: 'ipcidr', format: 'mrs', interval: 86400, url: 'https://fastly.jsdelivr.net/gh/Chunlion/Clash_Rule-Set@main/rules/whatsapp_ip.mrs' },
+    douyin_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/douyin.mrs' },
+    tencent_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/tencent.mrs' },
+    alibaba_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/alibaba.mrs' },
+    baidu_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/baidu.mrs' },
+    netease_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/netease.mrs' },
+    bilibili_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/bilibili.mrs' },
+    jd_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/jd.mrs' },
+    meituan_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/meituan.mrs' },
+    kuaishou_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/kuaishou.mrs' },
+    xiaohongshu_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/xiaohongshu.mrs' },
+    pinduoduo_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/pinduoduo.mrs' },
+    entertainment_cn_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/category-entertainment@cn.mrs' },
+    ecommerce_cn_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/category-ecommerce@cn.mrs' },
+    tiktok_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/tiktok.mrs' },
+    twitter_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/twitter.mrs' },
+    netflix_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/netflix.mrs' },
+    disney_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/disney.mrs' },
+    spotify_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/spotify.mrs' },
+    crypto_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/category-cryptocurrency.mrs' },
+    paypal_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/paypal.mrs' },
+    finance_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/category-finance.mrs' },
+    games_cn_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/category-games@cn.mrs' },
+    games_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/category-games.mrs' },
+    microsoft_cn: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/microsoft@cn.mrs' },
+    apple_cn: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/apple@cn.mrs' },
+    onedrive_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/onedrive.mrs' },
+    microsoft_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/microsoft.mrs' },
+    appletv_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/apple-tvplus.mrs' },
+    emby_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://fastly.jsdelivr.net/gh/666OS/rules@release/mihomo/domain/Emby.mrs' },
+    add_emby: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://fastly.jsdelivr.net/gh/Chunlion/Clash-Icons@main/Emby.mrs' },
+    vowifi: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://fastly.jsdelivr.net/gh/Chunlion/Clash_Rule-Set@main/rules/UK-wifi-call.mrs' },
+    vowifi_ip: { type: 'http', behavior: 'ipcidr', format: 'mrs', interval: 86400, url: 'https://fastly.jsdelivr.net/gh/Chunlion/Clash_Rule-Set@main/rules/UK-wifi-call-ip.mrs' },
+    apple_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/apple.mrs' },
+    'geolocation-!cn': { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/geolocation-!cn.mrs' },
+    cn_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/cn.mrs' },
+    add_direct_domain: { type: 'http', behavior: 'domain', format: 'mrs', interval: 86400, url: 'https://fastly.jsdelivr.net/gh/Seven1echo/Yaml@main/rules/Seven1_Direct_Domain.mrs' },
+    private_ip: { type: 'http', behavior: 'ipcidr', format: 'mrs', interval: 86400, url: 'https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/private.mrs' },
+    google_ip: { type: 'http', behavior: 'ipcidr', format: 'mrs', interval: 86400, url: 'https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/google.mrs' },
+    emby_ip: { type: 'http', behavior: 'ipcidr', format: 'mrs', interval: 86400, url: 'https://fastly.jsdelivr.net/gh/666OS/rules@release/mihomo/ip/Emby.mrs' },
+    telegram_ip: { type: 'http', behavior: 'ipcidr', format: 'mrs', interval: 86400, url: 'https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/telegram.mrs' },
+    twitter_ip: { type: 'http', behavior: 'ipcidr', format: 'mrs', interval: 86400, url: 'https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/twitter.mrs' },
+    netflix_ip: { type: 'http', behavior: 'ipcidr', format: 'mrs', interval: 86400, url: 'https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/netflix.mrs' },
+    cn_ip: { type: 'http', behavior: 'ipcidr', format: 'mrs', interval: 86400, url: 'https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/cn.mrs' },
   };
 
-  // 核心 CDN 规则集直连拉取，防止冷启动依赖未测活 url-test 代理形成死锁；
-  // fakeip_filter 位于 github.com，国内直连可能受阻，保持经「一键代理」拉取。
-  const directCoreProviders = new Set(['cn_domain', 'cn_ip', 'private_domain', 'private_ip']);
+  // 全部规则集直连拉取：下载源统一走 fastly.jsdelivr.net 镜像（cdn.jsdelivr.net
+  // 国内直连 DNS 污染/TLS 重置，cn_ip/private_domain 曾因此下载失败）；
+  // raw.githubusercontent.com 同步改写为 jsdelivr 形式，避免直连 GitHub 失败。
+  // 仅 fakeip_filter 位于 github.com Release，国内直连受阻，保持经「一键代理」拉取。
   for (const [name, provider] of Object.entries(config['rule-providers'])) {
     if (provider.type === 'http') {
       provider['size-limit'] = 8 * 1024 * 1024;
-      provider.proxy = directCoreProviders.has(name) ? 'DIRECT' : '一键代理';
+      provider.proxy = name === 'fakeip_filter' ? '一键代理' : 'DIRECT';
     }
   }
 
@@ -788,6 +795,10 @@ function main(config) {
     'RULE-SET,private_domain,DIRECT',
     'RULE-SET,private_ip,DIRECT,no-resolve',
     'GEOIP,private,DIRECT,no-resolve',
+
+    // 规则集下载源直连（与 provider.proxy=DIRECT 一致，防止被后续规则抢走代理）
+    'DOMAIN-SUFFIX,jsdelivr.net,DIRECT',
+    'DOMAIN-SUFFIX,anti-ad.net,DIRECT',
 
     // RustDesk 官方域名直连；无限定端口范围默认关闭，避免误放行其他境外流量
     'DOMAIN-SUFFIX,rustdesk.com,DIRECT',
