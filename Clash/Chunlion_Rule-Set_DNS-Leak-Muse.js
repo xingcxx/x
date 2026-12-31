@@ -183,6 +183,7 @@ function main(config) {
       '+.sunlogin.net',
       '+.rustdesk.com',
       'mac.024657.xyz',
+      '+.024657.xyz',
     ],
     'skip-dst-address': [
       '127.0.0.0/8',
@@ -261,6 +262,7 @@ function main(config) {
       '+.ts.net',
       '+.rustdesk.com',
       'mac.024657.xyz',
+      '+.024657.xyz',
       '+.3gppnetwork.org',
       '+.lan',
       '+.local',
@@ -588,7 +590,10 @@ function main(config) {
   config["rules"] = [
     // RustDesk：ID/中继服务器域名与 21115-21119 端口全部直连，置顶于 UDP443/STUN 拒绝规则之前，
     // 避免打洞与中继流量被代理或 REJECT 导致开 Clash 连不上、关 Clash 正常。
+    // 024657.xyz 自有域名直连（外部方案），但 sb 子域名（sub2api 反代）仍走代理，须排在后缀直连之前
+    "DOMAIN,sb.024657.xyz,一键代理",
     "DOMAIN,mac.024657.xyz,LAN-DIRECT",
+    "DOMAIN-SUFFIX,024657.xyz,DIRECT",
     "IP-CIDR,192.168.0.0/16,LAN-DIRECT,no-resolve",
     "IP-CIDR,10.0.0.0/8,LAN-DIRECT,no-resolve",
     "IP-CIDR,172.16.0.0/12,LAN-DIRECT,no-resolve",
@@ -606,6 +611,7 @@ function main(config) {
     "RULE-SET,ads_domain,REJECT",
     "RULE-SET,private_domain,DIRECT",
     "RULE-SET,private_ip,DIRECT,no-resolve",
+    "GEOIP,private,DIRECT,no-resolve",
     "DOMAIN-SUFFIX,3gppnetwork.org,VoWiFi",
     "AND,((NETWORK,UDP),(DST-PORT,500)),VoWiFi",
     "AND,((NETWORK,UDP),(DST-PORT,4500)),VoWiFi",
