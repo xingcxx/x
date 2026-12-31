@@ -155,6 +155,9 @@ function main(config) {
     'endpoint-independent-nat': true,
     'mtu': 1500, // 显式设定 MTU 为 1500，避免 macOS 虚拟网卡默认 4064 导致 TCP 分片、丢包及 TLS 握手延迟
     'route-exclude-address-set': ['cn_ip'],
+    // 局域网私网地址不进 TUN：否则 iOS 上 SSH 连 Mac 局域网 IP 会 host unreachable
+    // （private_ip DIRECT 规则在 TUN 内直连仍被 gVisor 栈拦，须在路由层排除）。
+    'route-exclude-address': ['10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16'],
   };
 
   // ==================== 嗅探功能 ====================
@@ -578,6 +581,7 @@ function main(config) {
     // RustDesk：ID/中继服务器域名与 21115-21119 端口全部直连，置顶于 UDP443/STUN 拒绝规则之前，
     // 避免打洞与中继流量被代理或 REJECT 导致开 Clash 连不上、关 Clash 正常。
     "DOMAIN,mac.024657.xyz,DIRECT",
+    "IP-CIDR,192.168.0.61/32,DIRECT,no-resolve",
     "DOMAIN-SUFFIX,rustdesk.com,DIRECT",
     "DST-PORT,21115-21119,DIRECT",
     "AND,((NETWORK,UDP),(DST-PORT,443),(RULE-SET,youtube_domain)),油管自动",
