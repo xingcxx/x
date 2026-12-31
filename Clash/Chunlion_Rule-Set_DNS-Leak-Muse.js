@@ -116,7 +116,7 @@ function main(config) {
   config['keep-alive-idle'] = 600;
   config['keep-alive-interval'] = 60;
   config['log-level'] = 'info';
-  config['ipv6'] = true; // 开IPv6: Mac SSH/RustDesk域名只有AAAA
+  config['ipv6'] = false; // 回滚: 开IPv6未解决SSH,恢复防泄漏
   config['profile'] = {
     'store-selected': true,
     'store-fake-ip': true,
@@ -249,8 +249,7 @@ function main(config) {
     'use-system-hosts': true,
     'cache-algorithm': 'arc',
     'listen': '127.0.0.1:7874',
-    'ipv6': true,
-    'fake-ip-range6': 'fdfe:dcba:9876::1/64',
+    'ipv6': false,
     'enhanced-mode': 'fake-ip',
     'fake-ip-range': '198.18.0.1/16',
     'fake-ip-filter-mode': 'blacklist',
