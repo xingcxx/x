@@ -146,18 +146,17 @@ function main(config) {
   // TCP/UDP 统一处理,对隧道捕获最可靠。
   config['tun'] = {
     'enable': true,
-    'stack': 'gvisor',
+    'stack': 'system',
     'dns-hijack': ['any:53', 'tcp://any:53'],
     'auto-detect-interface': true,
     'auto-route': true,
-    'auto-redirect': true,
     'strict-route': false,
     'endpoint-independent-nat': true,
     'mtu': 1500, // 显式设定 MTU 为 1500，避免 macOS 虚拟网卡默认 4064 导致 TCP 分片、丢包及 TLS 握手延迟
-    'route-exclude-address-set': ['cn_ip'],
+    // iOS NE excludedRoutes数量有限,cn_ip整集会导致排除失效,去掉
     // 局域网私网地址不进 TUN：否则 iOS 上 SSH 连 Mac 局域网 IP 会 host unreachable
     // （private_ip DIRECT 规则在 TUN 内直连仍被 gVisor 栈拦，须在路由层排除）。
-    'route-exclude-address': ['10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', 'fc00::/7', 'fe80::/10', '2409:8a20:5722:fc70::/64'],
+    'route-exclude-address': ['192.168.0.0/24'],
   };
 
   // ==================== 嗅探功能 ====================
