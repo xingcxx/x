@@ -197,6 +197,10 @@ function main(config) {
 
   config['hosts'] = {
     'services.googleapis.cn': ['services.googleapis.com'],
+    // RustDesk 自建服务器在 Mac 上：该域名只有 AAAA、无 A 记录，而本配置 ipv6:false
+    // 会让 AAAA 查询返回空，域名直连规则再靠前也无地址可连（开 Clash 连不上、关 Clash 正常）。
+    // 显式映射到 Mac 局域网 IPv4，家中直连；不全局开 IPv6，避免破坏防泄漏设计。
+    'mac.024657.xyz': ['192.168.0.61'],
     ...proxyServerHosts,
   };
 
