@@ -326,7 +326,7 @@ function main(config) {
     "美国自动", "香港自动", "日本自动", "新加坡自动", "台湾自动", "韩国自动", "欧洲自动",
     "香港故转", "日本故转", "新加坡故转", "美国故转", "台湾故转", "韩国故转", "欧洲故转",
     "香港手动", "日本手动", "新加坡手动", "美国手动", "台湾手动", "韩国手动", "欧洲手动",
-    "全局均衡", "家宽节点", "其他自动", "其他手动"
+    "全局均衡", "家宽节点", "其他自动", "油管自动", "其他手动"
   ];
 
   const specialProxies = [...commonProxies, "DIRECT"];
@@ -466,6 +466,20 @@ function main(config) {
       icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Global.png"
     },
     {
+      name: "油管自动",
+      type: "url-test",
+      url: "https://www.gstatic.com/generate_204",
+      interval: 300,
+      lazy: true,
+      tolerance: 50,
+      timeout: 2000,
+      "max-failed-times": 2,
+      "include-all": true,
+      "exclude-filter": excludeInfoFilter + "|(?i)(hy2|hysteria)",
+      filter: '^(?i)(?!.*(DIRECT|直接连接|香港|台湾|台灣|日本|韩国|韓國|首尔|首爾|新加坡|美国|美國|奥地利|奥地利共和国|比利时|保加利亚|克罗地亚|塞浦路斯|捷克|丹麦|爱沙尼亚|芬兰|法国|德国|希腊|匈牙利|爱尔兰|意大利|拉脱维亚|立陶宛|卢森堡|荷兰|波兰|葡萄牙|罗马尼亚|斯洛伐克|斯洛文尼亚|西班牙|瑞典|英国|Hong(?:\\s?Kong)?|Taiwan|Taipei|Kaohsiung|Japan|Tokyo|Osaka|Fukuoka|Korea|Seoul|Singapore|United\\s?States|America|United\\s?Kingdom|England|London|Germany|France|Netherlands|Amsterdam|Frankfurt|Paris|🇭🇰|🇹🇼|🇸🇬|🇯🇵|🇰🇷|🇺🇸|🇬🇧|🇧🇪|🇨🇿|🇩🇰|🇫🇮|🇫🇷|🇩🇪|🇮🇪|🇮🇹|🇱🇹|🇱🇺|🇳🇱|🇵🇱|🇸🇪|\\bHK\\b|\\bHKG\\b|\\bHKT\\b|\\bHKBN\\b|\\bTW\\b|\\bTPE\\b|\\bTSA\\b|\\bKHH\\b|\\bJP\\b|\\bTYO\\b|\\bOSA\\b|\\bNRT\\b|\\bHND\\b|\\bKIX\\b|\\bCTS\\b|\\bFUK\\b|\\bKR\\b|\\bKOR\\b|\\bSEL\\b|\\bICN\\b|\\bSG\\b|\\bSGP\\b|\\bSIN\\b|\\bXSP\\b|\\bUS\\b|\\bUSA\\b|\\bNA\\b|\\bUK\\b|\\bGB\\b|\\bGBR\\b|\\bLON\\b|\\bSJC\\b|\\bJFK\\b|\\bLAX\\b|\\bORD\\b|\\bATL\\b|\\bDFW\\b|\\bSFO\\b|\\bMIA\\b|\\bSEA\\b|\\bIAD\\b|\\bCDG\\b|\\bFRA\\b|\\bAMS\\b|\\bMAD\\b|\\bBCN\\b|\\bFCO\\b|\\bMUC\\b|\\bBRU\\b|\\bLHR\\b|\\bLGW\\b)).*$',
+      icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Global.png"
+    },
+    {
       name: "其他手动",
       type: "select",
       "include-all": true,
@@ -553,7 +567,7 @@ function main(config) {
 
   // --- 6. 规则匹配 (Rules) ---
   config["rules"] = [
-    "AND,((NETWORK,UDP),(DST-PORT,443),(RULE-SET,youtube_domain)),Streaming",
+    "AND,((NETWORK,UDP),(DST-PORT,443),(RULE-SET,youtube_domain)),油管自动",
     "AND,((NETWORK,UDP),(DST-PORT,3478)),REJECT",
     "AND,((NETWORK,UDP),(DST-PORT,19302)),REJECT",
     "AND,((NETWORK,UDP),(DST-PORT,443),(NOT,((OR,((RULE-SET,cn_domain),(RULE-SET,private_domain),(RULE-SET,private_ip),(RULE-SET,cn_ip)))))),REJECT",
@@ -588,10 +602,10 @@ function main(config) {
     "DOMAIN-SUFFIX,meta.ai,AI Services",
     "RULE-SET,ai,AI Services",
     "RULE-SET,github_domain,GitHub",
-    "DOMAIN-SUFFIX,googlevideo.com,Streaming",
-    "DOMAIN-SUFFIX,youtube.com,Streaming",
-    "DOMAIN-SUFFIX,ytimg.com,Streaming",
-    "RULE-SET,youtube_domain,Streaming",
+    "DOMAIN-SUFFIX,googlevideo.com,油管自动",
+    "DOMAIN-SUFFIX,youtube.com,油管自动",
+    "DOMAIN-SUFFIX,ytimg.com,油管自动",
+    "RULE-SET,youtube_domain,油管自动",
     "RULE-SET,twitch_domain,Streaming",
     "RULE-SET,twitch_ip,Streaming,no-resolve",
     "RULE-SET,google_domain,Google",
