@@ -70,17 +70,21 @@ function main(config) {
   };
 
 
-  // The SSH hostname is a Cloudflare remote endpoint.  Remove a stale local
-  // hosts override if the imported subscription happens to contain one.
+  // mac.024657.xyz is the user's Mac mini at home.  Public DNS has only an
+  // AAAA record (no A); routing it through a proxy node makes the node dial
+  // back into the home IPv6 address, which fails (EOF) on nodes without a
+  // working IPv6 path.  Pin it to the LAN address and route it DIRECT.
   if (
-    config["hosts"] &&
-    typeof config["hosts"] === "object" &&
-    !Array.isArray(config["hosts"])
+    !config["hosts"] ||
+    typeof config["hosts"] !== "object" ||
+    Array.isArray(config["hosts"])
   ) {
 
-    delete config["hosts"]["mac.024657.xyz"];
+    config["hosts"] = {};
 
   }
+
+  config["hosts"]["mac.024657.xyz"] = ["192.168.0.61"];
 
 
   // ================================================================
@@ -118,6 +122,7 @@ function main(config) {
 
     "fake-ip-filter": [
 
+      "DOMAIN,mac.024657.xyz,real-ip",
       "DOMAIN-SUFFIX,lan,real-ip",
       "DOMAIN-SUFFIX,local,real-ip",
       "DOMAIN-SUFFIX,localhost,real-ip",
@@ -143,7 +148,7 @@ function main(config) {
 
     // Do not let local / system hosts introduce a resolver path outside this
     // DNS block.  DNS must be served only by the encrypted endpoints below.
-    "use-hosts": false,
+    "use-hosts": true,
     "use-system-hosts": false,
 
     // All non-LAN queries use encrypted DNS over the selected proxy group.
@@ -226,6 +231,19 @@ function main(config) {
 
     "auto-redirect": false,
 
+    // Keep LAN/private traffic out of the TUN entirely: on iOS a DIRECT rule
+    // inside the tunnel still cannot reach 192.168.0.61 (host unreachable),
+    // so private ranges must bypass the tunnel at the routing layer.
+    "route-exclude-address": [
+
+      "10.0.0.0/8",
+      "172.16.0.0/12",
+      "192.168.0.0/16",
+      "fc00::/7",
+      "fe80::/10"
+
+    ],
+
     "disable-icmp-forwarding": true
 
   };
@@ -284,6 +302,7 @@ function main(config) {
 
     "skip-domain": [
 
+      "mac.024657.xyz",
       "+.push.apple.com",
       "+.mijia.cloud"
 
@@ -1808,10 +1827,17 @@ function main(config) {
     // Private / LAN
     // --------------------------------------------------------------
 
-    // mac.024657.xyz is the remote Cloudflare endpoint.  Do not replace it
-    // with a LAN address or bypass the tunnel: it must use the normal proxy
-    // path just like the other 024657.xyz subdomains.
-    "DOMAIN,mac.024657.xyz,一键代理",
+    // mac.024657.xyz is the Mac mini at home (LAN 192.168.0.61, see hosts
+    // above).  It must go DIRECT: via a proxy node the fake-ip connection
+    // is dialed back to the home IPv6 address and dies with EOF.  The exact
+    // DOMAIN rule wins over the 024657.xyz suffix rule below, so the other
+    // subdomains (sb. etc.) keep using the proxy.
+    "DOMAIN,mac.024657.xyz,DIRECT",
+
+    // RustDesk (self-hosted on the Mac): signalling/relay must not be proxied.
+    "DOMAIN-SUFFIX,rustdesk.com,DIRECT",
+
+    "DST-PORT,21115-21119,DIRECT",
 
     "DOMAIN-SUFFIX,024657.xyz,一键代理",
 
