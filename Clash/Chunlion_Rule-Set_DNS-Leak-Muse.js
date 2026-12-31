@@ -163,7 +163,7 @@ function main(config) {
   config['sniffer'] = {
     'enable': true,
     'override-destination': false,
-    'parse-pure-ip': false,
+    'parse-pure-ip': true, // 纯IP连接也嗅探域名，国内App纯IP视频/CDN才能命中域名直连规则
     'force-dns-mapping': true,
     'sniff': {
       'HTTP': { 'ports': [80, '8080-8880'], 'override-destination': true },
@@ -275,6 +275,17 @@ function main(config) {
       'rule-set:games_cn_domain',
       'rule-set:douyin_domain',
       'rule-set:tencent_domain',
+      'rule-set:alibaba_domain',
+      'rule-set:baidu_domain',
+      'rule-set:netease_domain',
+      'rule-set:bilibili_domain',
+      'rule-set:jd_domain',
+      'rule-set:meituan_domain',
+      'rule-set:kuaishou_domain',
+      'rule-set:xiaohongshu_domain',
+      'rule-set:pinduoduo_domain',
+      'rule-set:entertainment_cn_domain',
+      'rule-set:ecommerce_cn_domain',
       '+.qq.com',
       '+.qpic.cn',
       '+.qlogo.cn',
@@ -325,6 +336,17 @@ function main(config) {
       'rule-set:games_cn_domain': ['223.5.5.5', '119.29.29.29'],
       'rule-set:douyin_domain': ['223.5.5.5', '119.29.29.29'],
       'rule-set:tencent_domain': ['223.5.5.5', '119.29.29.29'],
+      'rule-set:alibaba_domain': ['223.5.5.5', '119.29.29.29'],
+      'rule-set:baidu_domain': ['223.5.5.5', '119.29.29.29'],
+      'rule-set:netease_domain': ['223.5.5.5', '119.29.29.29'],
+      'rule-set:bilibili_domain': ['223.5.5.5', '119.29.29.29'],
+      'rule-set:jd_domain': ['223.5.5.5', '119.29.29.29'],
+      'rule-set:meituan_domain': ['223.5.5.5', '119.29.29.29'],
+      'rule-set:kuaishou_domain': ['223.5.5.5', '119.29.29.29'],
+      'rule-set:xiaohongshu_domain': ['223.5.5.5', '119.29.29.29'],
+      'rule-set:pinduoduo_domain': ['223.5.5.5', '119.29.29.29'],
+      'rule-set:entertainment_cn_domain': ['223.5.5.5', '119.29.29.29'],
+      'rule-set:ecommerce_cn_domain': ['223.5.5.5', '119.29.29.29'],
     },
 
     // 全局境外上游：采用多提供商（Google / Cloudflare）DoH + DoT 并发，通过 "#一键代理" 经代理出站
@@ -552,6 +574,17 @@ function main(config) {
     "whatsapp_ip": { type: "http", behavior: "ipcidr", format: "mrs", interval: 86400, url: "https://raw.githubusercontent.com/Chunlion/Clash_Rule-Set/main/rules/whatsapp_ip.mrs" },
     "douyin_domain": { type: "http", behavior: "domain", format: "mrs", interval: 86400, url: "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/douyin.mrs" },
     "tencent_domain": { type: "http", behavior: "domain", format: "mrs", interval: 86400, url: "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/tencent.mrs" },
+    "alibaba_domain": { type: "http", behavior: "domain", format: "mrs", interval: 86400, url: "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/alibaba.mrs" },
+    "baidu_domain": { type: "http", behavior: "domain", format: "mrs", interval: 86400, url: "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/baidu.mrs" },
+    "netease_domain": { type: "http", behavior: "domain", format: "mrs", interval: 86400, url: "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/netease.mrs" },
+    "bilibili_domain": { type: "http", behavior: "domain", format: "mrs", interval: 86400, url: "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/bilibili.mrs" },
+    "jd_domain": { type: "http", behavior: "domain", format: "mrs", interval: 86400, url: "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/jd.mrs" },
+    "meituan_domain": { type: "http", behavior: "domain", format: "mrs", interval: 86400, url: "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/meituan.mrs" },
+    "kuaishou_domain": { type: "http", behavior: "domain", format: "mrs", interval: 86400, url: "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/kuaishou.mrs" },
+    "xiaohongshu_domain": { type: "http", behavior: "domain", format: "mrs", interval: 86400, url: "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/xiaohongshu.mrs" },
+    "pinduoduo_domain": { type: "http", behavior: "domain", format: "mrs", interval: 86400, url: "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/pinduoduo.mrs" },
+    "entertainment_cn_domain": { type: "http", behavior: "domain", format: "mrs", interval: 86400, url: "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/category-entertainment@cn.mrs" },
+    "ecommerce_cn_domain": { type: "http", behavior: "domain", format: "mrs", interval: 86400, url: "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/category-ecommerce@cn.mrs" },
     "tiktok_domain": { type: "http", behavior: "domain", format: "mrs", interval: 86400, url: "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/tiktok.mrs" },
     "twitter_domain": { type: "http", behavior: "domain", format: "mrs", interval: 86400, url: "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/twitter.mrs" },
     "netflix_domain": { type: "http", behavior: "domain", format: "mrs", interval: 86400, url: "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/netflix.mrs" },
@@ -627,6 +660,21 @@ function main(config) {
     "IP-ASN,45090,DIRECT,no-resolve",
     "IP-CIDR,101.32.0.0/16,DIRECT,no-resolve",
     "IP-CIDR6,240d:c010::/32,DIRECT,no-resolve",
+    // 国内应用纯IP直连（2026-12-31 通用化）：国内App的视频/CDN常直连纯IP，
+    // 且节点可能在新加坡等境外注册，不在 cn_ip/GEOIP CN 内、无域名可嗅探，
+    // 会掉进 MATCH 绕代理。按国内大厂与三大运营商 ASN 直连兜底。
+    // 字节 ASN 含 TikTok，不整段直连，抖音靠 douyin 域名集。
+    "IP-ASN,37963,DIRECT,no-resolve",   // 阿里巴巴
+    "IP-ASN,45102,DIRECT,no-resolve",   // 阿里巴巴
+    "IP-ASN,24429,DIRECT,no-resolve",   // 淘宝
+    "IP-ASN,38365,DIRECT,no-resolve",   // 百度
+    "IP-ASN,55967,DIRECT,no-resolve",   // 百度
+    "IP-ASN,45062,DIRECT,no-resolve",   // 网易
+    "IP-ASN,131486,DIRECT,no-resolve",  // 京东
+    "IP-ASN,133865,DIRECT,no-resolve",  // 爱奇艺
+    "IP-ASN,4134,DIRECT,no-resolve",    // 中国电信
+    "IP-ASN,4837,DIRECT,no-resolve",    // 中国联通
+    "IP-ASN,9808,DIRECT,no-resolve",    // 中国移动
     "AND,((NETWORK,UDP),(DST-PORT,443),(RULE-SET,youtube_domain)),油管自动",
     "AND,((NETWORK,UDP),(DST-PORT,3478)),REJECT",
     "AND,((NETWORK,UDP),(DST-PORT,19302)),REJECT",
@@ -653,6 +701,29 @@ function main(config) {
     "DOMAIN-SUFFIX,apple-mapkit.com,Apple Maps",
     "RULE-SET,apple_cn,DIRECT",
     "RULE-SET,speedtest_domain,DIRECT",
+    // 国内直连总闸（2026-12-31 前移）：国内域名/IP/应用集在境外分类规则之前判定，
+    // 避免国内流量被 games/ai/geolocation 等分类抢走或掉进 MATCH。
+    // 阿里集含速卖通/Lazada，先显式走代理再直连其余阿里域名。
+    "DOMAIN-SUFFIX,aliexpress.com,一键代理",
+    "DOMAIN-SUFFIX,aliexpress.ru,一键代理",
+    "DOMAIN-SUFFIX,lazada.com,一键代理",
+    "RULE-SET,cn_domain,DIRECT",
+    "RULE-SET,add_direct_domain,DIRECT",
+    "RULE-SET,alibaba_domain,DIRECT",
+    "RULE-SET,baidu_domain,DIRECT",
+    "RULE-SET,netease_domain,DIRECT",
+    "RULE-SET,bilibili_domain,DIRECT",
+    "RULE-SET,jd_domain,DIRECT",
+    "RULE-SET,meituan_domain,DIRECT",
+    "RULE-SET,kuaishou_domain,DIRECT",
+    "RULE-SET,xiaohongshu_domain,DIRECT",
+    "RULE-SET,pinduoduo_domain,DIRECT",
+    "RULE-SET,entertainment_cn_domain,DIRECT",
+    "RULE-SET,ecommerce_cn_domain,DIRECT",
+    "RULE-SET,douyin_domain,DIRECT",
+    "RULE-SET,games_cn_domain,DIRECT",
+    "RULE-SET,cn_ip,DIRECT,no-resolve",
+    "GEOIP,CN,DIRECT,no-resolve",
 
     // Meta Muse is a separate personal AI agent at muse.ai. Put its
     // canonical web domain before the generic AI category so it is routed to
@@ -670,7 +741,6 @@ function main(config) {
     "RULE-SET,twitch_domain,Streaming",
     "RULE-SET,twitch_ip,Streaming,no-resolve",
     "RULE-SET,google_domain,Google",
-    "RULE-SET,games_cn_domain,DIRECT",
     "RULE-SET,games_domain,Games",
     "RULE-SET,onedrive_domain,Microsoft",
     "RULE-SET,microsoft_domain,Microsoft",
@@ -688,7 +758,6 @@ function main(config) {
     "GEOSITE,facebook,Facebook",
     "GEOIP,facebook,Facebook,no-resolve",
     "RULE-SET,instagram_domain,Instagram",
-    "RULE-SET,douyin_domain,DIRECT",
     "RULE-SET,tiktok_domain,TikTok",
     "RULE-SET,twitter_domain,Twitter",
     "RULE-SET,netflix_domain,Streaming",
@@ -698,7 +767,6 @@ function main(config) {
     "RULE-SET,paypal_domain,PayPal",
     "RULE-SET,finance_domain,PayPal",
     "RULE-SET,add_emby,Emby",
-    "RULE-SET,add_direct_domain,DIRECT",
     "RULE-SET,emby_ip,Emby,no-resolve",
     "RULE-SET,google_ip,Google,no-resolve",
     "RULE-SET,telegram_ip,Telegram,no-resolve",
@@ -707,9 +775,6 @@ function main(config) {
     // 2026-09-27 日志实证: 客户端曾把 browserleaks.com 误判进 RuleSet(cn_domain) 走 DIRECT
     // (上游 cn.mrs 并无该域名,疑似客户端规则集缓存过期)。显式置顶,确保检测站走代理。
     "DOMAIN-SUFFIX,browserleaks.com,一键代理",
-    "RULE-SET,cn_domain,DIRECT",
-    "RULE-SET,cn_ip,DIRECT,no-resolve",
-    "GEOIP,CN,DIRECT,no-resolve",
     "RULE-SET,geolocation-!cn,一键代理",
     "MATCH,兜底流量"
   ];
