@@ -116,7 +116,7 @@ function main(config) {
   config['keep-alive-idle'] = 600;
   config['keep-alive-interval'] = 60;
   config['log-level'] = 'info';
-  config['ipv6'] = false;
+  config['ipv6'] = true; // 开IPv6: Mac SSH/RustDesk域名只有AAAA
   config['profile'] = {
     'store-selected': true,
     'store-fake-ip': true,
@@ -157,7 +157,7 @@ function main(config) {
     'route-exclude-address-set': ['cn_ip'],
     // 局域网私网地址不进 TUN：否则 iOS 上 SSH 连 Mac 局域网 IP 会 host unreachable
     // （private_ip DIRECT 规则在 TUN 内直连仍被 gVisor 栈拦，须在路由层排除）。
-    'route-exclude-address': ['10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16'],
+    'route-exclude-address': ['10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', 'fc00::/7', 'fe80::/10', '2409:8a20:5722:fc70::/64'],
   };
 
   // ==================== 嗅探功能 ====================
@@ -249,7 +249,8 @@ function main(config) {
     'use-system-hosts': true,
     'cache-algorithm': 'arc',
     'listen': '127.0.0.1:7874',
-    'ipv6': false,
+    'ipv6': true,
+    'fake-ip-range6': 'fdfe:dcba:9876::1/64',
     'enhanced-mode': 'fake-ip',
     'fake-ip-range': '198.18.0.1/16',
     'fake-ip-filter-mode': 'blacklist',
@@ -335,7 +336,7 @@ function main(config) {
   // 拨号会被系统再次路由进隧道形成回环（host unreachable）。显式绑 Wi-Fi 接口 en0
   // 拨号绕开隧道；蜂窝下 en0 不存在时该出口仅影响局域网规则，不影响其他流量。
   config['proxies'] = [
-    { name: 'LAN-DIRECT', type: 'direct', udp: true, 'interface-name': 'en0' },
+    { name: 'LAN-DIRECT', type: 'direct', udp: true }, // iOS不支持interface-name绑定,去掉
     ...(Array.isArray(config['proxies']) ? config['proxies'].filter(p => p && p.name !== 'LAN-DIRECT') : []),
   ];
 
@@ -593,6 +594,9 @@ function main(config) {
     "IP-CIDR,192.168.0.0/16,LAN-DIRECT,no-resolve",
     "IP-CIDR,10.0.0.0/8,LAN-DIRECT,no-resolve",
     "IP-CIDR,172.16.0.0/12,LAN-DIRECT,no-resolve",
+    "IP-CIDR6,2409:8a20:5722:fc70::/64,LAN-DIRECT,no-resolve",
+    "IP-CIDR6,fc00::/7,LAN-DIRECT,no-resolve",
+    "IP-CIDR6,fe80::/10,LAN-DIRECT,no-resolve",
     "DOMAIN-SUFFIX,rustdesk.com,DIRECT",
     "DST-PORT,21115-21119,DIRECT",
     "AND,((NETWORK,UDP),(DST-PORT,443),(RULE-SET,youtube_domain)),油管自动",
