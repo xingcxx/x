@@ -179,6 +179,7 @@ function main(config) {
       'dlg.io.mi.com',
       '+.oray.com',
       '+.sunlogin.net',
+      '+.rustdesk.com',
     ],
     'skip-dst-address': [
       '127.0.0.0/8',
@@ -251,6 +252,7 @@ function main(config) {
       'rule-set:fakeip_filter',
       'rule-set:vowifi',
       '+.ts.net',
+      '+.rustdesk.com',
       '+.3gppnetwork.org',
       '+.lan',
       '+.local',
@@ -567,6 +569,10 @@ function main(config) {
 
   // --- 6. 规则匹配 (Rules) ---
   config["rules"] = [
+    // RustDesk：ID/中继服务器域名与 21115-21119 端口全部直连，置顶于 UDP443/STUN 拒绝规则之前，
+    // 避免打洞与中继流量被代理或 REJECT 导致开 Clash 连不上、关 Clash 正常。
+    "DOMAIN-SUFFIX,rustdesk.com,DIRECT",
+    "DST-PORT,21115-21119,DIRECT",
     "AND,((NETWORK,UDP),(DST-PORT,443),(RULE-SET,youtube_domain)),油管自动",
     "AND,((NETWORK,UDP),(DST-PORT,3478)),REJECT",
     "AND,((NETWORK,UDP),(DST-PORT,19302)),REJECT",
