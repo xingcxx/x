@@ -672,17 +672,33 @@ function main(config) {
       icon: 'https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Global.png',
     },
     {
+      // 油管只选自建洛杉矶节点（YunYoo/Zgo 的 Reality/AnyTLS，Hy2 已排除）：
+      // 全地区参与时 url-test 只测延迟，会选低延迟但吞吐不稳的香港等机场节点，
+      // 晚高峰看视频偶尔卡顿；自建 CMIN2 节点延迟高但带宽稳。
+      // tolerance 50→100 减少测速抖动引起的频繁切换（切换瞬间视频必卡）。
       name: '油管自动',
       type: 'url-test',
-      url: 'https://www.gstatic.com/generate_204',
-      interval: 300,
-      lazy: true,
-      tolerance: 50,
-      timeout: 2000,
-      'max-failed-times': 2,
+      url: 'https://www.youtube.com/generate_204',
+      interval: 180,
+      lazy: false,
+      tolerance: 100,
+      timeout: 3000,
+      'max-failed-times': 3,
       'include-all': true,
-      // 修复：不再套用「其他地区」负向 filter，所有地区有效节点均可参与测速
+      filter: '^(?i)(?=.*(YunYoo|Zgo)).*$',
       'exclude-filter': youtubeExcludeFilter,
+      icon: 'https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/YouTube.png',
+    },
+    {
+      // 兜底：自建节点全挂/改名导致油管自动空组时，自动切美国自动，不至于油管断流
+      name: '油管',
+      type: 'fallback',
+      url: 'https://www.youtube.com/generate_204',
+      interval: 180,
+      lazy: false,
+      timeout: 3000,
+      'max-failed-times': 3,
+      proxies: ['油管自动', '美国自动', '其他自动'],
       icon: 'https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/YouTube.png',
     },
     {
@@ -857,8 +873,10 @@ function main(config) {
     'DOMAIN-SUFFIX,gtimg.com,DIRECT',
     'DOMAIN-SUFFIX,tencent.com,DIRECT',
 
-    // YouTube QUIC 走油管自动
-    'AND,((NETWORK,UDP),(DST-PORT,443),(RULE-SET,youtube_domain)),油管自动',
+    // YouTube QUIC 拒绝、强制回落 TCP：油管节点是 Reality/AnyTLS（TCP 隧道），
+    // QUIC 的 UDP 包被封装进 TCP 后队头阻塞+丢包重传，表现为偶尔卡顿；
+    // 走 TCP 的 HTTP/2 实测更稳（此前已验证油管走 Reality 快于 Hy2/QUIC）。
+    'AND,((NETWORK,UDP),(DST-PORT,443),(RULE-SET,youtube_domain)),REJECT',
 
     // STUN 拦截（防 WebRTC 泄漏）
     ...(USER_OPTIONS.blockStun ? [
@@ -936,10 +954,10 @@ function main(config) {
     // AI / 开发 / 影音 / 社交（Muse 域名已在上方置顶走 Muse 组）
     'RULE-SET,ai,AI Services',
     'RULE-SET,github_domain,GitHub',
-    'DOMAIN-SUFFIX,googlevideo.com,油管自动',
-    'DOMAIN-SUFFIX,youtube.com,油管自动',
-    'DOMAIN-SUFFIX,ytimg.com,油管自动',
-    'RULE-SET,youtube_domain,油管自动',
+    'DOMAIN-SUFFIX,googlevideo.com,油管',
+    'DOMAIN-SUFFIX,youtube.com,油管',
+    'DOMAIN-SUFFIX,ytimg.com,油管',
+    'RULE-SET,youtube_domain,油管',
     'RULE-SET,twitch_domain,Streaming',
     'RULE-SET,twitch_ip,Streaming,no-resolve',
     'RULE-SET,google_domain,Google',
