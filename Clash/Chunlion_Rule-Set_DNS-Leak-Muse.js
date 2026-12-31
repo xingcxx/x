@@ -116,7 +116,7 @@ function main(config) {
   config['keep-alive-idle'] = 600;
   config['keep-alive-interval'] = 60;
   config['log-level'] = 'info';
-  config['ipv6'] = false; // 回滚: 开IPv6未解决SSH,恢复防泄漏
+  config['ipv6'] = true; // 参考方案: 开IPv6使mac域名AAAA可达
   config['profile'] = {
     'store-selected': true,
     'store-fake-ip': true,
@@ -156,7 +156,7 @@ function main(config) {
     // iOS NE excludedRoutes数量有限,cn_ip整集会导致排除失效,去掉
     // 局域网私网地址不进 TUN：否则 iOS 上 SSH 连 Mac 局域网 IP 会 host unreachable
     // （private_ip DIRECT 规则在 TUN 内直连仍被 gVisor 栈拦，须在路由层排除）。
-    'route-exclude-address': ['192.168.0.0/24'],
+    'route-exclude-address': ['192.168.0.0/16','10.0.0.0/8','172.16.0.0/12'],
   };
 
   // ==================== 嗅探功能 ====================
@@ -249,7 +249,7 @@ function main(config) {
     'use-system-hosts': true,
     'cache-algorithm': 'arc',
     'listen': '127.0.0.1:7874',
-    'ipv6': false,
+    'ipv6': true,
     'enhanced-mode': 'fake-ip',
     'fake-ip-range': '198.18.0.1/16',
     'fake-ip-filter-mode': 'blacklist',
@@ -684,6 +684,7 @@ function main(config) {
     "DOMAIN-SUFFIX,browserleaks.com,一键代理",
     "RULE-SET,cn_domain,DIRECT",
     "RULE-SET,cn_ip,DIRECT,no-resolve",
+    "GEOIP,CN,DIRECT,no-resolve",
     "RULE-SET,geolocation-!cn,一键代理",
     "MATCH,兜底流量"
   ];
