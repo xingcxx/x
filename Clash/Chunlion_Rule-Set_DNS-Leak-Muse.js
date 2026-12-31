@@ -274,6 +274,12 @@ function main(config) {
       'rule-set:microsoft_cn',
       'rule-set:games_cn_domain',
       'rule-set:douyin_domain',
+      'rule-set:tencent_domain',
+      '+.qq.com',
+      '+.qpic.cn',
+      '+.qlogo.cn',
+      '+.wechat.com',
+      '+.gtimg.com',
       '+.msftconnecttest.com',
       '+.msftncsi.com',
       'localhost.ptlogin2.qq.com',
@@ -318,6 +324,7 @@ function main(config) {
       'rule-set:microsoft_cn': ['223.5.5.5', '119.29.29.29'],
       'rule-set:games_cn_domain': ['223.5.5.5', '119.29.29.29'],
       'rule-set:douyin_domain': ['223.5.5.5', '119.29.29.29'],
+      'rule-set:tencent_domain': ['223.5.5.5', '119.29.29.29'],
     },
 
     // 全局境外上游：采用多提供商（Google / Cloudflare）DoH + DoT 并发，通过 "#一键代理" 经代理出站
@@ -544,6 +551,7 @@ function main(config) {
     "whatsapp_domain": { type: "http", behavior: "domain", format: "mrs", interval: 86400, url: "https://raw.githubusercontent.com/Chunlion/Clash_Rule-Set/main/rules/whatsapp_domain.mrs" },
     "whatsapp_ip": { type: "http", behavior: "ipcidr", format: "mrs", interval: 86400, url: "https://raw.githubusercontent.com/Chunlion/Clash_Rule-Set/main/rules/whatsapp_ip.mrs" },
     "douyin_domain": { type: "http", behavior: "domain", format: "mrs", interval: 86400, url: "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/douyin.mrs" },
+    "tencent_domain": { type: "http", behavior: "domain", format: "mrs", interval: 86400, url: "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/tencent.mrs" },
     "tiktok_domain": { type: "http", behavior: "domain", format: "mrs", interval: 86400, url: "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/tiktok.mrs" },
     "twitter_domain": { type: "http", behavior: "domain", format: "mrs", interval: 86400, url: "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/twitter.mrs" },
     "netflix_domain": { type: "http", behavior: "domain", format: "mrs", interval: 86400, url: "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/netflix.mrs" },
@@ -602,6 +610,23 @@ function main(config) {
     "IP-CIDR6,fe80::/10,LAN-DIRECT,no-resolve",
     "DOMAIN-SUFFIX,rustdesk.com,DIRECT",
     "DST-PORT,21115-21119,DIRECT",
+    // 微信/腾讯直连（2026-12-31 截图实证）：朋友圈视频走纯 IP 连接
+    // 101.32.171.239（AS132203 腾讯、新加坡）与 240d:c010:12b:5::1a
+    // （AS139341 腾讯 Aceville、新加坡），不在 cn_ip/GEOIP CN 内，
+    // 无域名可嗅探，掉进 MATCH 绕洛杉矶 AnyTLS 回新加坡，视频卡。
+    // 域名 + 腾讯 ASN 置顶于 UDP443 REJECT 之前，全部直连。
+    "RULE-SET,tencent_domain,DIRECT",
+    "DOMAIN-SUFFIX,qq.com,DIRECT",
+    "DOMAIN-SUFFIX,qpic.cn,DIRECT",
+    "DOMAIN-SUFFIX,qlogo.cn,DIRECT",
+    "DOMAIN-SUFFIX,wechat.com,DIRECT",
+    "DOMAIN-SUFFIX,gtimg.com,DIRECT",
+    "DOMAIN-SUFFIX,tencent.com,DIRECT",
+    "IP-ASN,132203,DIRECT,no-resolve",
+    "IP-ASN,139341,DIRECT,no-resolve",
+    "IP-ASN,45090,DIRECT,no-resolve",
+    "IP-CIDR,101.32.0.0/16,DIRECT,no-resolve",
+    "IP-CIDR6,240d:c010::/32,DIRECT,no-resolve",
     "AND,((NETWORK,UDP),(DST-PORT,443),(RULE-SET,youtube_domain)),油管自动",
     "AND,((NETWORK,UDP),(DST-PORT,3478)),REJECT",
     "AND,((NETWORK,UDP),(DST-PORT,19302)),REJECT",
