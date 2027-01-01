@@ -680,7 +680,7 @@ function main(config) {
     "IP-ASN,4134,DIRECT,no-resolve",    // 中国电信
     "IP-ASN,4837,DIRECT,no-resolve",    // 中国联通
     "IP-ASN,9808,DIRECT,no-resolve",    // 中国移动
-    "AND,((NETWORK,UDP),(DST-PORT,443),(RULE-SET,youtube_domain)),油管自动",
+    "AND,((NETWORK,UDP),(DST-PORT,443),(RULE-SET,youtube_domain)),Streaming",
     "AND,((NETWORK,UDP),(DST-PORT,3478)),REJECT",
     "AND,((NETWORK,UDP),(DST-PORT,19302)),REJECT",
     "AND,((NETWORK,UDP),(DST-PORT,443),(NOT,((OR,((RULE-SET,cn_domain),(RULE-SET,private_domain),(RULE-SET,private_ip),(RULE-SET,cn_ip)))))),REJECT",
@@ -739,10 +739,10 @@ function main(config) {
     "DOMAIN-SUFFIX,meta.ai,AI Services",
     "RULE-SET,ai,AI Services",
     "RULE-SET,github_domain,GitHub",
-    "DOMAIN-SUFFIX,googlevideo.com,油管自动",
-    "DOMAIN-SUFFIX,youtube.com,油管自动",
-    "DOMAIN-SUFFIX,ytimg.com,油管自动",
-    "RULE-SET,youtube_domain,油管自动",
+    "DOMAIN-SUFFIX,googlevideo.com,Streaming",
+    "DOMAIN-SUFFIX,youtube.com,Streaming",
+    "DOMAIN-SUFFIX,ytimg.com,Streaming",
+    "RULE-SET,youtube_domain,Streaming",
     "RULE-SET,twitch_domain,Streaming",
     "RULE-SET,twitch_ip,Streaming,no-resolve",
     "RULE-SET,google_domain,Google",
